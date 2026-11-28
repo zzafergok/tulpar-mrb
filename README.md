@@ -107,21 +107,24 @@ tulpar-mrb/
 │   │   │   ├── modules/               # auth, users, devices, files, app-config, purchases, audit
 │   │   │   ├── jobs/                  # Periyodik bakım işleri (session/outbox/orphan temizliği)
 │   │   │   ├── container.ts           # Awilix DI konteyneri
-│   │   │   ├── routes.ts & app.ts     # Fastify app kurulumu ve modül route kayıtları
+│   │   │   ├── routes.ts, app.ts, server.ts # Fastify app, route kayıtları ve HTTP listen
 │   │   │   ├── main.ts & worker.ts    # HTTP API ve BullMQ worker giriş noktaları
 │   │   └── test/                      # unit/ ve int/ (SQLite + PostgreSQL Testcontainers)
 │   └── mobile/
 │       ├── app/                       # İnce Expo Router dosyaları (sadece screen re-export + force-update)
+│       ├── assets/                    # İkon, splash ve statik medya dosyaları
 │       ├── src/
 │       │   ├── config/                # Zod env doğrulama + sabitler
 │       │   ├── core/                  # api, auth (SecureStore), realtime (WS), query, errors, notifications, uploads, purchases, i18n, mmkv, ota
 │       │   ├── theme/                 # Unistyles tokens, light/dark, runtime theme switcher
 │       │   ├── components/            # Feature-bağımsız UI kit (ui/, form/, layout/, feedback/)
 │       │   ├── features/              # auth/, profile/, onboarding/, settings/, paywall/
+│       │   ├── hooks/, types/, utils/ # Paylaşılan mobil hook, tip ve yardımcılar
 │       │   └── providers/             # AppProviders (Query, i18n, BottomSheet, RuntimeEffects)
 │       ├── test/                      # core/ ve features/ testleri
 │       ├── app.config.ts              # APP_VARIANT dinamik Expo konfigürasyonu
 │       ├── babel.config.js            # Unistyles + Worklets eklentileri
+│       ├── jest.config.js & jest.setup.ts
 │       ├── metro.config.js            # Monorepo root & pnpm çözünürlüğü
 │       └── eas.json                   # development / staging / production profilleri
 └── scripts/
@@ -164,7 +167,7 @@ tulpar-mrb/
 ### Adım 1: Kurulum ve Ortam Değişkenleri
 
 ```bash
-cd /Users/zafergok/Documents/github/ZAFER/TEMPLATE/tulpar-mrb
+cd tulpar-mrb
 pnpm install
 cp .env.example .env
 ```
@@ -274,22 +277,35 @@ Yeni bir alan (örneğin `orders`) eklerken **elle dosya kopyalamayın**, şu s�
 ```bash
 # Kod kalitesi & sözleşme derleme
 pnpm lint                  # ESLint flat config + mimari sınır kuralları (0 uyarı)
+pnpm lint:fix              # ESLint otomatik düzeltme
 pnpm format                # Prettier tüm repo formatlama
+pnpm format:check          # Prettier biçim kontrolü
 pnpm typecheck             # Tüm workspace paketlerinde strict tsc
 pnpm build                 # @tulpar/contracts + @tulpar/api-client + @tulpar/api derleme
 pnpm docs:export           # apps/api/openapi.json (OpenAPI 3.0) çıktısı
 
 # Testler (hepsi test/ klasörlerinde)
 pnpm test                  # Tüm birim testler (@tulpar/contracts, @tulpar/api-client, @tulpar/api, @tulpar/mobile)
+pnpm test:unit             # API + ortak paket unit testleri
 pnpm test:int              # SQLite gerçek DB + Fastify inject entegrasyon testi (Docker varsa Postgres de)
 pnpm test:int:all-dbs      # Testcontainers çoklu DB matrisi (Docker gerekir)
 pnpm e2e                   # Maestro E2E akışları (.maestro/auth-flow.yaml, onboarding.yaml)
 
-# Veritabanı & Üreticiler
+# Altyapı, Veritabanı & Üreticiler
+pnpm infra:up / infra:down # Docker Compose servislerini başlatır / durdurur
 pnpm db:use <provider>     # .env provider değiştir + şemayı derle
 pnpm db:schema <provider>  # Portable linter + schema.prisma üret
+pnpm db:migrate:deploy     # Production migration uygular
+pnpm db:studio             # Prisma Studio açar
 pnpm module:create <ad>    # Backend modülü + contract + model + unit test üret
 pnpm feature:create <ad>   # Mobil feature + test/features/<ad> üret
+
+# EAS Build & OTA Güncelleme
+pnpm build:mobile:dev      # Development client build
+pnpm build:mobile:staging  # Staging build
+pnpm build:mobile:prod     # Production store build
+pnpm update:staging        # Staging OTA update
+pnpm update:prod           # Production OTA update
 ```
 
 ---
