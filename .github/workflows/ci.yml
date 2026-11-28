@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tulpar/contracts build
+      - run: pnpm --filter @tulpar/api db:schema postgresql && pnpm --filter @tulpar/api db:generate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm build
+      - name: Validate all relational Prisma providers
+        run: |
+          for p in postgresql mysql sqlite sqlserver; do
+            pnpm --filter @tulpar/api db:schema "$p"
+            pnpm --filter @tulpar/api exec prisma validate --config prisma.config.ts
+          done
+        env:
+          DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:5432/tulpar'
+      - run: pnpm --filter @tulpar/api test:int

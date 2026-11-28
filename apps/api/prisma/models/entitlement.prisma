@@ -1,0 +1,14 @@
+model Entitlement {
+  id          String    @id @default(uuid(7)) /// @mongo-map _id
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isActive    Boolean   @default(false)
+  plan        String    @default("free")
+  productId   String?
+  store       String?
+  expiresAt   DateTime?
+  lastEventId String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+}

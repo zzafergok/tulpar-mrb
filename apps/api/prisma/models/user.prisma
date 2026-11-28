@@ -1,0 +1,23 @@
+model User {
+  id            String       @id @default(uuid(7)) /// @mongo-map _id
+  email         String?      @unique
+  passwordHash  String?
+  displayName   String?
+  photoUrl      String?
+  locale        String       @default("tr")
+  role          String       @default("user")
+  isAnonymous   Boolean      @default(false)
+  emailVerified Boolean      @default(false)
+  appleSub      String?      @unique
+  googleSub     String?      @unique
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+  sessions      Session[]
+  devices       Device[]
+  files         File[]
+  auditLogs     AuditLog[]
+  entitlement   Entitlement?
+
+  @@index([deletedAt])
+}

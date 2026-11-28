@@ -1,0 +1,13 @@
+model Device {
+  id         String    @id @default(uuid(7)) /// @mongo-map _id
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushToken  String    @unique
+  platform   String
+  appVersion String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  @@index([userId])
+}

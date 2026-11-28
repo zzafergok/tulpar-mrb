@@ -1,0 +1,27 @@
+name: API Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['api-v*']
+
+jobs:
+  build-and-migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tulpar/contracts build && pnpm --filter @tulpar/api db:generate
+      - run: pnpm --filter @tulpar/api db:migrate:deploy
+        env:
+          DB_PROVIDER: ${{ vars.DB_PROVIDER || 'postgresql' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: docker build -f infra/docker/api.Dockerfile -t tulpar-mrb-api:${{ github.sha }} .
+      - run: docker build -f infra/docker/worker.Dockerfile -t tulpar-mrb-worker:${{ github.sha }} .

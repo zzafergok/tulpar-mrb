@@ -1,0 +1,13 @@
+model IdempotencyKey {
+  id           String    @id @default(uuid(7)) /// @mongo-map _id
+  key          String    @unique
+  method       String
+  path         String
+  statusCode   Int
+  responseBody String
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  @@index([expiresAt])
+}

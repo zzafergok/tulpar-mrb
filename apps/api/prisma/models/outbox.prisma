@@ -1,0 +1,13 @@
+model Outbox {
+  id          String    @id @default(uuid(7)) /// @mongo-map _id
+  eventType   String
+  payload     String
+  status      String    @default("PENDING")
+  attempts    Int       @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([status, createdAt])
+}

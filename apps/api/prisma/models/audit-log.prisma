@@ -1,0 +1,14 @@
+model AuditLog {
+  id        String    @id @default(uuid(7)) /// @mongo-map _id
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String?
+  requestId String?
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  @@index([userId, createdAt])
+}

@@ -1,0 +1,9 @@
+node_modules
+dist
+.expo
+apps/mobile/ios
+apps/mobile/android
+apps/api/prisma/generated
+apps/api/src/generated
+coverage
+pnpm-lock.yaml

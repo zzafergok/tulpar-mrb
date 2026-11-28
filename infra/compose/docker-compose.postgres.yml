@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tulpar
+      POSTGRES_PASSWORD: tulpar
+      POSTGRES_DB: tulpar_mrb
+    ports:
+      - '5432:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tulpar -d tulpar_mrb']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pg_data:
