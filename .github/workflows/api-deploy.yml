@@ -2,8 +2,9 @@ name: API Deploy
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['api-v*']
+  # Auto-triggers disabled in template repo; uncomment as needed in generated projects:
+  # push:
+  #   tags: ['api-v*']
 
 jobs:
   build-and-migrate:

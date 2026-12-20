@@ -1,8 +1,10 @@
 name: EAS Build
 
 on:
-  push:
-    tags: ['mobile-v*']
+  workflow_dispatch:
+  # Auto-triggers disabled in template repo; uncomment as needed in generated projects:
+  # push:
+  #   tags: ['mobile-v*']
 
 jobs:
   eas-build:

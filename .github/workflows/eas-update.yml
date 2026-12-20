@@ -1,8 +1,10 @@
 name: EAS Update
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+  # Auto-triggers disabled in template repo; uncomment as needed in generated projects:
+  # push:
+  #   branches: [main]
 
 jobs:
   ota-staging:
